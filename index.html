@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
 <title>푸르나 요가</title>
-<!-- v1.21 — [오타 수정] 프라카샤 요가원 소개 페이지 오시는 길의 상계역 노선 표기를 4호선으로 바로잡았다
+<!-- v1.22 — [프라카샤 요가원 사진] 대표 사진(images/studio-prakasha.jpg)을 사용자가 고른 01번
+     (수련실 전경 · 아치 벽 3개, 640×480)으로 교체했다 — 랜딩 배너(#studioBtn)와 소개 페이지 히어로에 함께 보인다.
+     소개 페이지(#studiopage) 최하단, 바로가기 아래·푸터 위에 '사진첩' 섹션을 더했다 — 나머지 공간 사진 11장
+     (images/gallery-02.jpg ~ gallery-12.jpg, 480px 폭 q74)을 2열(모바일)·3열(600px 이상) 그리드로 두고,
+     각 사진에 짧은 캡션. 썸네일을 누르면 라이트박스(#galLb)로 크게 열리며 이전/다음(순환)·닫기(× · 바깥 터치 · Escape)가 된다.
+     버전 v1.22 (배너·푸터·스토리·사전·요가원 5곳). 파일 62개(51+11) · 합 29.7MB 이내.
+v1.21 — [오타 수정] 프라카샤 요가원 소개 페이지 오시는 길의 상계역 노선 표기를 4호선으로 바로잡았다
      (도보 약 620m 그대로). 화면에 보이는 버전 표기 5곳을 v1.21로 올렸다
      (배너·푸터·스토리·사전·요가원). 화면 구조·문구·파일은 그 밖에 바뀐 것 없다.
 v1.2 — [프라카샤 요가원] 랜딩 '요가의 역사와 스토리' 카드 **위**에 대표 사진 + 이름·지역만 담은
@@ -1183,6 +1189,87 @@ body.story-open .wrap{opacity:.3; transform:scale(.985); pointer-events:none}
 .pr-act svg{flex:0 0 auto; opacity:.9}
 .pr-act.on{background:var(--wood); border-color:var(--wood-deep); color:var(--on-wood)}
 .pr-foot{margin:14px 0 0; text-align:center; font-size:10.5px; line-height:1.6; color:var(--ink2)}
+/* ══ v1.22 사진첩 — 소개 페이지 최하단(바로가기 아래·푸터 위) ══════════
+   2열(모바일) / 3열(600px 이상 태블릿·데스크톱). 색은 전부 기존 변수라 무드 3종·다크에서 함께 맞는다.
+   사진을 누르면 라이트박스(.gal-lb)로 크게 열리고 좌우 이동·닫기(× · 바깥 터치 · Escape)가 된다. */
+.pr-galnote{margin:8px 2px 0; font-size:11.5px; line-height:1.62; color:var(--ink2); word-break:keep-all}
+.pr-gal{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin:10px 0 0}
+.pr-gal-i{
+  appearance:none; -webkit-appearance:none; font:inherit; cursor:pointer; text-align:left;
+  position:relative; display:block; width:100%; margin:0; padding:0;
+  border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--wood-soft);
+  color:var(--ink); box-shadow:var(--shadow-sm);
+  transition:transform .15s ease, border-color .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.pr-gal-i:active{transform:scale(.985)}
+.pr-gal-i .ph{position:relative; display:block; width:100%; aspect-ratio:1/1; overflow:hidden; background:var(--wood-soft)}
+.pr-gal-i img{display:block; width:100%; height:100%; object-fit:cover; transition:transform .38s cubic-bezier(.22,.9,.28,1)}
+.pr-gal-i:active img{transform:scale(1.035)}
+.pr-gal-i .cap{
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+  padding:7px 9px 8px; border-top:1px solid var(--line-soft); background:var(--card);
+  font-size:11.5px; font-weight:700; letter-spacing:-.015em; line-height:1.36; color:var(--ink);
+  word-break:keep-all;
+}
+.pr-gal-i .cap .t{min-width:0}
+.pr-gal-i .cap svg{flex:0 0 auto; color:var(--wood-deep); opacity:.85}
+@media (min-width:600px){
+  .pr-gal{grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px}
+}
+/* 라이트박스 — 화면 가득 어두운 판 위에 사진·캡션·이전/다음·닫기 */
+.gal-lb{
+  position:fixed; inset:0; z-index:20;
+  display:flex; flex-direction:column; align-items:center;
+  padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+  background:rgba(16,12,8,.975); color:#FFFCF6;
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .22s ease, visibility 0s linear .22s;
+  overscroll-behavior:contain;
+}
+.gal-lb.open{opacity:1; visibility:visible; pointer-events:auto; transition:opacity .22s ease, visibility 0s}
+.gal-lb[hidden]{display:none}
+.gal-lb-top{width:100%; max-width:720px; flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px}
+.gal-lb-n{
+  font-size:12px; font-weight:700; letter-spacing:.06em; font-variant-numeric:tabular-nums;
+  color:#FFFCF6; background:rgba(255,252,246,.14); border:1px solid rgba(255,252,246,.28);
+  border-radius:999px; padding:4px 11px 5px;
+}
+.gal-lb-x{
+  appearance:none; -webkit-appearance:none; width:44px; height:44px; padding:0; border-radius:50%;
+  display:grid; place-items:center; cursor:pointer;
+  background:rgba(255,252,246,.14); border:1px solid rgba(255,252,246,.3); color:#FFFCF6;
+  transition:transform .14s ease, background .16s ease;
+}
+.gal-lb-x:active{transform:scale(.94); background:rgba(255,252,246,.26)}
+.gal-lb-stage{
+  flex:1 1 auto; min-height:0; width:100%; max-width:720px;
+  display:flex; align-items:center; justify-content:center; padding:8px 0;
+}
+.gal-lb-fig{margin:0; display:flex; flex-direction:column; align-items:center; justify-content:center; max-width:100%; min-height:0}
+.gal-lb-fig img{
+  display:block; width:auto; height:auto; max-width:100%;
+  max-height:calc(100vh - 218px); max-height:calc(100dvh - 218px);
+  object-fit:contain; border-radius:12px; box-shadow:0 18px 48px rgba(0,0,0,.6);
+}
+.gal-lb-cap{margin:13px 2px 0; text-align:center; font-size:14px; font-weight:700; line-height:1.5; color:#FFFCF6; word-break:keep-all}
+.gal-lb-nav{flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:10px}
+.gal-lb-btn{
+  appearance:none; -webkit-appearance:none; font:inherit; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:4px;
+  min-width:112px; min-height:46px; padding:10px 18px; border-radius:999px;
+  background:rgba(255,252,246,.12); border:1px solid rgba(255,252,246,.3); color:#FFFCF6;
+  font-size:12.5px; font-weight:700; letter-spacing:-.01em;
+  transition:transform .14s ease, background .16s ease;
+}
+.gal-lb-btn:active{transform:scale(.97); background:rgba(255,252,246,.24)}
+.gal-lb-btn svg{flex:0 0 auto}
+@media (max-width:359px){
+  .pr-gal{gap:6px}
+  .pr-gal-i .cap{font-size:11px; padding:6px 8px 7px}
+  .gal-lb{padding-left:10px; padding-right:10px}
+  .gal-lb-btn{min-width:104px}
+}
 @media (max-width:359px){
   .st-ch{padding:12px 13px 13px}
   .st-ch h2{font-size:15.5px}
@@ -1225,7 +1312,7 @@ body.story-open .wrap{opacity:.3; transform:scale(.985); pointer-events:none}
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.7 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.7a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.7a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.3 9v.09A1.7 1.7 0 0 0 20.86 10H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
     </button>
     <div class="banner-in">
-      <p class="brand">푸르나 요가 <span class="ver">v1.21</span></p>
+      <p class="brand">푸르나 요가 <span class="ver">v1.22</span></p>
       <h1 class="btitle">PURNA YOGA</h1>
       <p class="bsub">푸르나 요가는 산스크리트어로 '온전한 요가'라는 뜻입니다</p>
     </div>
@@ -1250,7 +1337,7 @@ body.story-open .wrap{opacity:.3; transform:scale(.985); pointer-events:none}
   <!-- v1.2 프라카샤 요가원 — '요가의 역사와 스토리' 카드 위, 수련법·기타 수련 어느 탭에서나 보인다 -->
   <button class="studio-card rv" style="--d:1" id="studioBtn" type="button" aria-haspopup="dialog" aria-controls="studiopage">
     <span class="su-ph">
-      <img src="images/studio-prakasha.jpg" alt="아침 햇살이 드는 프라카샤 요가원 스튜디오" width="640" height="480" decoding="async">
+      <img src="images/studio-prakasha.jpg" alt="아치 벽 세 개와 나무 바닥이 놓인 프라카샤 요가원 수련실 전경" width="640" height="480" decoding="async">
     </span>
     <span class="su-tx">
       <span class="su-k">프라카샤 요가원</span>
@@ -1289,7 +1376,7 @@ body.story-open .wrap{opacity:.3; transform:scale(.985); pointer-events:none}
   </button>
 
   <footer class="foot rv" style="--d:3">
-    <span><b>푸르나 요가</b> · v1.21</span>
+    <span><b>푸르나 요가</b> · v1.22</span>
     <span id="footMeta"></span>
   </footer>
 </div>
@@ -1397,7 +1484,7 @@ body.story-open .wrap{opacity:.3; transform:scale(.985); pointer-events:none}
         <span class="k">요가의 역사와 스토리</span>
         <span class="n">The Story of Yoga</span>
       </div>
-      <span class="ver">v1.21</span>
+      <span class="ver">v1.22</span>
     </header>
     <nav class="st-jump" id="stJump" aria-label="장 바로 가기"></nav>
     <div class="st-body" id="stBody"></div>
@@ -1415,7 +1502,7 @@ body.story-open .wrap{opacity:.3; transform:scale(.985); pointer-events:none}
         <span class="k">요가 사전</span>
         <span class="n">Yoga Glossary</span>
       </div>
-      <span class="ver">v1.21</span>
+      <span class="ver">v1.22</span>
     </header>
     <div class="gs-search" role="search">
       <span class="gs-ico" aria-hidden="true">
@@ -1443,12 +1530,12 @@ body.story-open .wrap{opacity:.3; transform:scale(.985); pointer-events:none}
         <span class="k">프라카샤 요가원</span>
         <span class="n">Prakasha Yoga</span>
       </div>
-      <span class="ver">v1.21</span>
+      <span class="ver">v1.22</span>
     </header>
     <div class="st-body pr-body" id="studioBody">
       <section class="pr-hero">
         <div class="pr-hero-ph">
-          <img src="images/studio-prakasha.jpg" alt="아침 햇살이 드는 프라카샤 요가원 스튜디오" width="640" height="480" decoding="async">
+          <img src="images/studio-prakasha.jpg" alt="아치 벽 세 개와 나무 바닥이 놓인 프라카샤 요가원 수련실 전경" width="640" height="480" decoding="async">
         </div>
         <div class="pr-hero-tx">
           <p class="pr-mark">Prakasha<span>[프라카샤]</span></p>
@@ -1505,7 +1592,82 @@ body.story-open .wrap{opacity:.3; transform:scale(.985); pointer-events:none}
           <span>인스타그램</span>
         </a>
       </div>
+      <!-- v1.22 사진첩 — 바로가기 아래·푸터 위 최하단. 나머지 공간 사진 11장(480px 폭) -->
+      <h2 class="pr-sect"><span>사진첩</span><i></i></h2>
+      <p class="pr-galnote">수련실과 아치 벽, 라운지와 찻자리, 입구까지 — 프라카샤의 공간을 사진으로 둘러보세요. 사진을 누르면 크게 볼 수 있습니다.</p>
+      <div class="pr-gal" id="studioGallery" role="group" aria-label="프라카샤 요가원 사진첩">
+        <button class="pr-gal-i" type="button" aria-label="크게 보기: 수련실 세팅">
+          <span class="ph"><img src="images/gallery-02.jpg" width="480" height="262" alt="매트와 블록, 볼스터를 펼쳐 놓은 햇살 드는 수련실" decoding="async"></span>
+          <span class="cap"><span class="t">수련실 세팅</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span>
+        </button>
+        <button class="pr-gal-i" type="button" aria-label="크게 보기: 아치 벽 수련">
+          <span class="ph"><img src="images/gallery-03.jpg" width="480" height="299" alt="아치 조명 앞에서 백벤드 자세로 수련하는 모습" decoding="async"></span>
+          <span class="cap"><span class="t">아치 벽 수련</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span>
+        </button>
+        <button class="pr-gal-i" type="button" aria-label="크게 보기: 라운지 · 카운터">
+          <span class="ph"><img src="images/gallery-04.jpg" width="480" height="570" alt="초록 로고 아치 벽과 라탄 조명, 화분이 놓인 라운지·카운터" decoding="async"></span>
+          <span class="cap"><span class="t">라운지 · 카운터</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span>
+        </button>
+        <button class="pr-gal-i" type="button" aria-label="크게 보기: 로고 아치 벽">
+          <span class="ph"><img src="images/gallery-05.jpg" width="480" height="480" alt="PRAKASHA YOGA 로고와 찻그릇 선반이 놓인 초록 아치 벽" decoding="async"></span>
+          <span class="cap"><span class="t">로고 아치 벽</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span>
+        </button>
+        <button class="pr-gal-i" type="button" aria-label="크게 보기: 창가 화분">
+          <span class="ph"><img src="images/gallery-06.jpg" width="480" height="640" alt="창가 식물들과 PRAKASHA YOGA 로고 보드" decoding="async"></span>
+          <span class="cap"><span class="t">창가 화분</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span>
+        </button>
+        <button class="pr-gal-i" type="button" aria-label="크게 보기: 찻자리 수카차차">
+          <span class="ph"><img src="images/gallery-07.jpg" width="480" height="600" alt="아치 선반과 다기, 나무 테이블이 놓인 찻자리 수카차차" decoding="async"></span>
+          <span class="cap"><span class="t">찻자리 수카차차</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span>
+        </button>
+        <button class="pr-gal-i" type="button" aria-label="크게 보기: 찻자리 다기">
+          <span class="ph"><img src="images/gallery-08.jpg" width="480" height="360" alt="자하차 주전자와 찻잔, 촛불이 놓인 찻자리" decoding="async"></span>
+          <span class="cap"><span class="t">찻자리 다기</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span>
+        </button>
+        <button class="pr-gal-i" type="button" aria-label="크게 보기: 입구 현판">
+          <span class="ph"><img src="images/gallery-09.jpg" width="480" height="640" alt="쇼큐모 프라이빗 프라카샤 요가 목현판과 유리문 입구" decoding="async"></span>
+          <span class="cap"><span class="t">입구 현판</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span>
+        </button>
+        <button class="pr-gal-i" type="button" aria-label="크게 보기: 건물 외관 · 간판">
+          <span class="ph"><img src="images/gallery-10.jpg" width="480" height="640" alt="3층 건물 외벽의 프라카샤 요가 간판" decoding="async"></span>
+          <span class="cap"><span class="t">건물 외관 · 간판</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span>
+        </button>
+        <button class="pr-gal-i" type="button" aria-label="크게 보기: 하타 수업 풍경">
+          <span class="ph"><img src="images/gallery-11.jpg" width="480" height="360" alt="아치 벽 수련실에서 매트 위 수업 중인 하타 수업 풍경" decoding="async"></span>
+          <span class="cap"><span class="t">하타 수업 풍경</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span>
+        </button>
+        <button class="pr-gal-i" type="button" aria-label="크게 보기: 볼스터 소품">
+          <span class="ph"><img src="images/gallery-12.jpg" width="480" height="480" alt="창가 난간에 정렬된 주황색 볼스터 소품" decoding="async"></span>
+          <span class="cap"><span class="t">볼스터 소품</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span>
+        </button>
+      </div>
       <p class="pr-foot">프라카샤 요가원 · Prakasha Yoga</p>
+    </div>
+  </div>
+
+  <!-- v1.22 사진첩 라이트박스 — 썸네일을 누르면 열리고 이전/다음(순환) · × · 바깥 터치 · Escape 로 닫는다 -->
+  <div class="gal-lb" id="galLb" role="dialog" aria-modal="true" aria-label="사진 크게 보기" hidden>
+    <div class="gal-lb-top">
+      <span class="gal-lb-n" id="galLbN" aria-live="polite">1 / 11</span>
+      <button class="gal-lb-x" id="galLbX" type="button" aria-label="사진 닫기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="gal-lb-stage" id="galLbStage">
+      <figure class="gal-lb-fig">
+        <img id="galLbImg" alt="" width="480" height="480" decoding="async">
+        <figcaption class="gal-lb-cap" id="galLbCap"></figcaption>
+      </figure>
+    </div>
+    <div class="gal-lb-nav">
+      <button class="gal-lb-btn" id="galLbPrev" type="button" aria-label="이전 사진">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>이전</span>
+      </button>
+      <button class="gal-lb-btn" id="galLbNext" type="button" aria-label="다음 사진">
+        <span>다음</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
     </div>
   </div>
 </main>
@@ -3583,6 +3745,12 @@ iMoreBtn.addEventListener("click", () => {
 $("#dAgain").addEventListener("click", () => { doneEl.hidden = true; SQ.pos = 0; SQ.target = 0; focusTo(0, false); startPlay(); });
 $("#dHome").addEventListener("click", () => { doneEl.hidden = true; closeSeq(); });
 document.addEventListener("keydown", e => {
+  /* v1.22 사진첩 라이트박스가 열려 있으면 먼저 이것부터: 좌우 이동·Escape 로 닫기(뒤의 소개 페이지는 그대로) */
+  if (!galLb.hidden){
+    if (e.key === "Escape"){ e.preventDefault(); galLbClose(); return; }
+    if (e.key === "ArrowLeft"){ e.preventDefault(); galLbStep(-1); return; }
+    if (e.key === "ArrowRight"){ e.preventDefault(); galLbStep(1); return; }
+  }
   if (e.key === "Escape" && storyPage.classList.contains("open")){ closeStory(); return; }
   if (e.key === "Escape" && glossPage && glossPage.classList.contains("open")){ closeGloss(); return; }
   if (e.key === "Escape" && studioPage && studioPage.classList.contains("open")){ closeStudio(); return; }
@@ -3775,6 +3943,7 @@ function openStudio(){
 }
 function closeStudio(){
   if (!studioPage) return;
+  if (galLb && !galLb.hidden) galLbClose();
   studioPage.classList.remove("open");
   studioPage.setAttribute("aria-hidden", "true");
   document.body.classList.remove("story-open");
@@ -3784,6 +3953,57 @@ function closeStudio(){
 }
 if (studioBtn) studioBtn.addEventListener("click", openStudio);
 if (studioBackEl) studioBackEl.addEventListener("click", closeStudio);
+
+/* ══ v1.22 사진첩 — 썸네일을 누르면 라이트박스(#galLb)로 크게 본다 ═════════
+   이전/다음은 끝에서 반대편으로 이어 도는 순환이다. 닫기는 × 버튼 · 사진 바깥 터치 · Escape.
+   열려 있는 동안에는 #studioBody 스크롤을 잠그고, 닫으면 누른 썸네일로 초점을 돌려놓는다. */
+const galLb = $("#galLb"), galLbImg = $("#galLbImg"), galLbCap = $("#galLbCap"), galLbN = $("#galLbN"),
+      galLbX = $("#galLbX"), galLbStage = $("#galLbStage"), galLbPrev = $("#galLbPrev"), galLbNext = $("#galLbNext"),
+      studioBodyEl = $("#studioBody");
+const galTiles = [...document.querySelectorAll("#studioGallery .pr-gal-i")];
+let galLbAt = 0, galLbBack = 0, galLbTimer = 0;
+function galLbPaint(){
+  const b = galTiles[galLbAt]; if (!b) return;
+  const im = b.querySelector("img"), t = b.querySelector(".cap .t");
+  galLbImg.setAttribute("src", im.getAttribute("src"));
+  galLbImg.setAttribute("alt", im.getAttribute("alt") || "");
+  galLbImg.setAttribute("width", im.getAttribute("width"));
+  galLbImg.setAttribute("height", im.getAttribute("height"));
+  galLbCap.textContent = t ? t.textContent : "";
+  galLbN.textContent = (galLbAt + 1) + " / " + galTiles.length;
+}
+function galLbStep(d){
+  if (!galTiles.length) return;
+  galLbAt = (galLbAt + d + galTiles.length) % galTiles.length;
+  galLbPaint();
+}
+function galLbOpen(i){
+  if (!galLb || !galTiles.length) return;
+  clearTimeout(galLbTimer);
+  galLbAt = (i + galTiles.length) % galTiles.length;
+  galLbBack = i;
+  galLbPaint();
+  galLb.hidden = false;
+  studioBodyEl.style.overflow = "hidden";
+  void galLb.offsetWidth;
+  galLb.classList.add("open");
+}
+function galLbClose(){
+  if (!galLb || galLb.hidden) return;
+  galLb.classList.remove("open");
+  studioBodyEl.style.overflow = "";
+  clearTimeout(galLbTimer);
+  galLbTimer = setTimeout(() => { if (!galLb.classList.contains("open")) galLb.hidden = true; }, 230);
+  const back = galTiles[galLbBack];
+  if (back && back.focus) back.focus({ preventScroll: true });
+}
+if (galLb){
+  galTiles.forEach((b, i) => b.addEventListener("click", () => galLbOpen(i)));
+  galLbX.addEventListener("click", galLbClose);
+  galLbPrev.addEventListener("click", () => galLbStep(-1));
+  galLbNext.addEventListener("click", () => galLbStep(1));
+  galLb.addEventListener("click", e => { if (e.target === galLb || e.target === galLbStage) galLbClose(); });
+}
 
   /* ══ v0.91 모션 — 배너 패럴랙스 + 진입 스태거 ═══════════════
    · 패럴랙스: 스크롤에 따라 .banner-media만 translate3d(+scale 1.03)로 움직인다.
